@@ -1,5 +1,9 @@
 # Changelog
 
+## v2026.12.3-1 - 2026-12-05
+
+- Add a version-pinned port for Telegram DM topic model isolation and explicit `/new` model resets. Child sessions and Telegram DM topic routing use OpenClaw's own behavior.
+
 ## v2026.11.3-1 - 2026-11-12
 
 - Add version-pinned OpenClaw 2026.11.3 commands for topic model isolation,
