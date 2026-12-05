@@ -9,7 +9,7 @@ import { prepare, optionsFromArgs, resolvePackageRoot } from "./hotfix-2026-11-1
 
 export { assert, fs, path, vm };
 export const root = resolvePackageRoot(optionsFromArgs());
-export const testVersion = path.basename(process.argv[1]) === "test-2026-11-3.mjs" ? "2026.11.3" : "2026.11.1";
+export const testVersion = path.basename(process.argv[1]).match(/^test-(2026-\d+-\d+)\.mjs$/)[1].replaceAll("-", ".");
 const suffix = testVersion.replaceAll(".", "-");
 export const prepared = await prepare(root, false, testVersion);
 export const sourceFor = (name) => prepared.find((entry) => entry.modules.some((mod) => mod.name === name)).after;

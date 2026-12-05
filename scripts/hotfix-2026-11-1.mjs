@@ -29,7 +29,7 @@ export function resolvePackageRoot(options) {
 }
 
 export function assertVersion(root, version = expectedVersion) {
-  if (!["2026.11.1", "2026.11.3"].includes(version)) throw new Error(`unsupported hotfix version ${version}`);
+  if (!["2026.11.1", "2026.11.3", "2026.12.3"].includes(version)) throw new Error(`unsupported hotfix version ${version}`);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   if (pkg.name !== "openclaw" || pkg.version !== version) {
     throw new Error(`unsupported package ${pkg.name}@${pkg.version}; expected openclaw@${version}`);
@@ -44,6 +44,10 @@ export function checkSyntax(source, label) {
 
 export async function prepare(root, checkOnly = false, version = expectedVersion) {
   assertVersion(root, version);
+  if (version === "2026.12.3") {
+    const { prepareThreaded } = await import("../patches/2026.12.3/plan.mjs");
+    return prepareThreaded(root, checkOnly, checkSyntax);
+  }
   const corpus = new Corpus(walkJs(path.join(root, "dist")));
   const files = new Map();
   for (const name of modules) {

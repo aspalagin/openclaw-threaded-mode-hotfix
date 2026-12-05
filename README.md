@@ -4,6 +4,7 @@ Portable hotfix scripts for OpenClaw Telegram Threaded Mode (private bot
 topics) and for the sub-agent tooling used from those sessions. Each hotfix is
 pinned to one OpenClaw release and refuses to run on any other version:
 
+- OpenClaw `2026.12.3` supports topic model isolation and explicit `/new` reset.
 - OpenClaw `2026.11.3`: **topic model isolation, `/new` model reset, and sub-agent owner scope**; DM topic adoption is not installed.
 - OpenClaw `2026.11.1`: **DM topic adopt, topic model isolation, `/new` model reset, and sub-agent owner scope** — the retained version-specific port.
 - OpenClaw `2026.9.7`: **DM topic adopt** — a user message that Telegram sends
@@ -25,6 +26,7 @@ it before running it on a production host.
 
 | OpenClaw version | Status | Verification |
 | --- | --- | --- |
+| `2026.12.3` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
 | `2026.11.3` from npm | Current port; DM topic adoption not installed | Pristine-artifact guards, apply/check, idempotence and offline behavior tests; composition with Rich Media and Guest Mode 1.5.4. |
 | `2026.11.1` from npm | Retained version-specific port | Pristine npm artifact: dry-run without writes, vanilla checker rejection, apply/check, idempotence, version/drift guards and offline behavior tests. |
 | `2026.9.7` from npm | Supported for the DM topic adopt patch and the sub-agent owner scope patch | CI, per hotfix: syntax, non-writing dry run, checker failing on vanilla, functional test (13 scenarios for DM topic adopt, 20 for sub-agent owner scope) on a patched copy, apply + checker + test on a disposable npm install, re-apply is a no-op, version guard; both patches are then checked together on the same install. |
@@ -36,6 +38,18 @@ it before running it on a production host.
 Node.js 20 or later runs the apply and check scripts. The functional test for
 `2026.9.7` imports the OpenClaw bundle and therefore needs a Node.js version
 that OpenClaw itself supports (`>=24.16.0 <25 || >=26.1.0`).
+
+## OpenClaw 2026.12.3
+
+The December port keeps model pins local to Telegram DM topics and clears a user-selected model on an explicit `/new`. The usual `/reset` keeps the model. OpenClaw handles child-session permissions and direct-message routing.
+
+```bash
+npm run dry-run:12.3 -- --package-root /path/to/openclaw
+npm run apply:12.3 -- --package-root /path/to/openclaw --backup-dir /path/to/backups
+npm run check:installed:12.3 -- --package-root /path/to/openclaw
+```
+
+The installer checks the three affected files against the published npm build and the expected patched files. Any other contents stop the operation before it writes a file.
 
 ## OpenClaw 2026.11.3
 
