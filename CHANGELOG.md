@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.12.10-1 - 2026-12-12
+
+- Support OpenClaw 2026.12.10 with separate hashes and expressions for topic model isolation and the explicit `/new` reset.
+- Check the 2026.12.10 npm package in CI alongside 2026.12.3, including unchanged files on failure, repeat application and model selection on reused sessions.
+
 ## v2026.12.3-1 - 2026-12-05
 
 - Add a version-pinned port for Telegram DM topic model isolation and explicit `/new` model resets. Child sessions and Telegram DM topic routing use OpenClaw's own behavior.
