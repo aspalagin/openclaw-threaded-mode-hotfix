@@ -1,6 +1,6 @@
 {
   "name": "openclaw-threaded-mode-hotfix",
-  "version": "2026.12.3-1",
+  "version": "2026.12.10-1",
   "private": false,
   "description": "Version-specific Telegram topic model isolation and model reset hotfixes for OpenClaw.",
   "type": "module",
@@ -16,7 +16,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "check:syntax": "npm run check:syntax:9.7 && npm run check:syntax:7.1.2 && npm run check:syntax:11.1 && npm run check:syntax:11.3 && npm run check:syntax:12.3",
+    "check:syntax": "npm run check:syntax:9.7 && npm run check:syntax:7.1.2 && npm run check:syntax:11.1 && npm run check:syntax:11.3 && npm run check:syntax:12.3 && npm run check:syntax:12.10",
     "check:syntax:9.7": "node --check scripts/apply-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/check-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/test-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/apply-subagent-owner-scope-hotfix-2026-9-7.mjs && node --check scripts/check-subagent-owner-scope-hotfix-2026-9-7.mjs && node --check scripts/test-subagent-owner-scope-hotfix-2026-9-7.mjs",
     "check:syntax:7.1.2": "node --check scripts/apply-thread-model-hotfix-2026-7-1-2.mjs && node --check scripts/check-thread-model-hotfix-2026-7-1-2.mjs",
     "check:installed": "node scripts/check-dm-topic-adopt-hotfix-2026-9-7.mjs",
@@ -46,7 +46,12 @@
     "dry-run:12.3": "node scripts/apply-2026-12-3.mjs --dry-run",
     "apply:12.3": "node scripts/apply-2026-12-3.mjs",
     "check:installed:12.3": "node scripts/check-2026-12-3.mjs",
-    "test:12.3": "node scripts/test-2026-12-3.mjs"
+    "test:12.3": "node scripts/test-2026-12-3.mjs",
+    "check:syntax:12.10": "for file in patches/prepare-bundles.mjs scripts/*2026-12-10.mjs patches/2026.12.10/*.mjs; do node --check \"$file\" || exit; done",
+    "dry-run:12.10": "node scripts/apply-2026-12-10.mjs --dry-run",
+    "apply:12.10": "node scripts/apply-2026-12-10.mjs",
+    "check:installed:12.10": "node scripts/check-2026-12-10.mjs",
+    "test:12.10": "node scripts/test-2026-12-10.mjs"
   },
   "license": "MIT"
 }
