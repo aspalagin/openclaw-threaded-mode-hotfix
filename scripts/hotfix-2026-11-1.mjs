@@ -5,6 +5,7 @@ import { Corpus, walkJs } from "../patches/2026.11.1/corpus.mjs";
 import { modules } from "../patches/2026.11.1/plan.mjs";
 
 export const expectedVersion = "2026.11.1";
+const bundleVersions = ["2026.12.3", "2026.12.10", "2026.12.15"];
 
 export function optionsFromArgs(argv = process.argv.slice(2)) {
   const options = { dryRun: false };
@@ -29,7 +30,7 @@ export function resolvePackageRoot(options) {
 }
 
 export function assertVersion(root, version = expectedVersion) {
-  if (!["2026.11.1", "2026.11.3", "2026.12.3", "2026.12.10"].includes(version)) throw new Error(`unsupported hotfix version ${version}`);
+  if (!["2026.11.1", "2026.11.3", ...bundleVersions].includes(version)) throw new Error(`unsupported hotfix version ${version}`);
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   if (pkg.name !== "openclaw" || pkg.version !== version) {
     throw new Error(`unsupported package ${pkg.name}@${pkg.version}; expected openclaw@${version}`);
@@ -44,7 +45,7 @@ export function checkSyntax(source, label) {
 
 export async function prepare(root, checkOnly = false, version = expectedVersion) {
   assertVersion(root, version);
-  if (version === "2026.12.3" || version === "2026.12.10") {
+  if (bundleVersions.includes(version)) {
     const { prepareThreaded } = await import(`../patches/${version}/plan.mjs`);
     return prepareThreaded(root, checkOnly, checkSyntax);
   }

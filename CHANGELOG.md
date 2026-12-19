@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.15-1 - 2026-12-20
+
+- Add version-pinned commands for OpenClaw 2026.12.15. Telegram DM topics no longer inherit a model pin from the root chat; explicit parents still work.
+- Adapt the rollover call to the new bundle. Explicit `/new` clears a user model pin, while `/reset` and automatic rollover keep it.
+- Add a dedicated CI job for the 2026.12.15 npm package and retain earlier version-specific commands.
+
 ## v2026.12.10-1 - 2026-12-12
 
 - Support OpenClaw 2026.12.10 with separate hashes and expressions for topic model isolation and the explicit `/new` reset.

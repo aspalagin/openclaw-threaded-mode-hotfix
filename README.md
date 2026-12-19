@@ -4,7 +4,7 @@ Portable hotfix scripts for OpenClaw Telegram Threaded Mode (private bot
 topics) and for the sub-agent tooling used from those sessions. Each hotfix is
 pinned to one OpenClaw release and refuses to run on any other version:
 
-- OpenClaw `2026.12.10` and `2026.12.3` support topic model isolation and explicit `/new` reset.
+- OpenClaw `2026.12.15`, `2026.12.10` and `2026.12.3` support topic model isolation and explicit `/new` reset.
 - OpenClaw `2026.11.3`: **topic model isolation, `/new` model reset, and sub-agent owner scope**; DM topic adoption is not installed.
 - OpenClaw `2026.11.1`: **DM topic adopt, topic model isolation, `/new` model reset, and sub-agent owner scope** — the retained version-specific port.
 - OpenClaw `2026.9.7`: **DM topic adopt** — a user message that Telegram sends
@@ -26,6 +26,7 @@ it before running it on a production host.
 
 | OpenClaw version | Status | Verification |
 | --- | --- | --- |
+| `2026.12.15` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes; offline behavior and apply/check jobs configured in CI. |
 | `2026.12.10` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
 | `2026.12.3` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
 | `2026.11.3` from npm | DM topic adoption disabled | Pristine-artifact guards, apply/check, idempotence and offline behavior tests; composition with Rich Media and Guest Mode 1.5.4. |
@@ -39,6 +40,30 @@ it before running it on a production host.
 Node.js 20 or later runs the apply and check scripts. The functional test for
 `2026.9.7` imports the OpenClaw bundle and therefore needs a Node.js version
 that OpenClaw itself supports (`>=24.16.0 <25 || >=26.1.0`).
+
+## OpenClaw 2026.12.15
+
+Static review only; the new CI job has not run for this release. Do not combine
+this kit with the 2026.12.15 Guest Mode port: both replace the get-reply bundle.
+
+Telegram DM topics ignore a model pin inherited from the chat. An explicit
+fork or spawn parent still takes precedence. On session rollover, an explicit
+`/new` clears the user-selected model; `/reset` and automatic rollover keep it.
+This patch does not change Telegram routing or child-session permissions.
+
+Use the unmodified npm package and keep backups outside the installation.
+The installer checks all three target bundles before writing. It accepts
+only the original files or the exact output of this version's patch.
+
+```bash
+npm run dry-run:12.15 -- --package-root /path/to/openclaw
+npm run test:12.15 -- --package-root /path/to/openclaw
+npm run apply:12.15 -- --package-root /path/to/openclaw --backup-dir /path/to/backups
+npm run check:installed:12.15 -- --package-root /path/to/openclaw
+```
+
+Restart the gateway from an external shell after applying. To roll back,
+restore the backed-up `dist/` files to the same installation and restart.
 
 ## OpenClaw 2026.12.10
 
