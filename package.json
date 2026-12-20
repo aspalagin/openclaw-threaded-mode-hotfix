@@ -1,8 +1,8 @@
 {
   "name": "openclaw-threaded-mode-hotfix",
-  "version": "2026.12.15-1",
+  "version": "2026.12.15-2",
   "private": false,
-  "description": "Version-specific Telegram topic model isolation and model reset hotfixes for OpenClaw.",
+  "description": "Version-specific OpenClaw hotfixes for Telegram topic model isolation, model resets and DM titles on Codex subscriptions.",
   "type": "module",
   "homepage": "https://github.com/aspalagin/openclaw-threaded-mode-hotfix#readme",
   "repository": {

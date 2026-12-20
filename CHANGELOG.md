@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.15-2 - 2026-12-20
+
+- Restore automatic Telegram DM topic titles on Codex subscriptions when label sampling defaults would require an unavailable inference relay ([OpenClaw #204135](https://github.com/openclaw/openclaw/issues/204135)).
+- Keep the three model-selection patches from `-1` byte-for-byte unchanged. Apply three new SHA-256-pinned edits on upgrade.
+- Test the DM scheduler, generated title, utility-to-primary fallback, manual name protection and non-subscription controls offline. Do not combine with Guest Mode for this build.
+
 ## v2026.12.15-1 - 2026-12-20
 
 - Add version-pinned commands for OpenClaw 2026.12.15. Telegram DM topics no longer inherit a model pin from the root chat; explicit parents still work.

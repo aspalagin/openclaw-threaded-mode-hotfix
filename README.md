@@ -4,7 +4,8 @@ Portable hotfix scripts for OpenClaw Telegram Threaded Mode (private bot
 topics) and for the sub-agent tooling used from those sessions. Each hotfix is
 pinned to one OpenClaw release and refuses to run on any other version:
 
-- OpenClaw `2026.12.15`, `2026.12.10` and `2026.12.3` support topic model isolation and explicit `/new` reset.
+- OpenClaw `2026.12.15`: Telegram DM auto-titles on Codex subscriptions, topic model isolation and explicit `/new` reset.
+- OpenClaw `2026.12.10` and `2026.12.3`: topic model isolation and explicit `/new` reset.
 - OpenClaw `2026.11.3`: **topic model isolation, `/new` model reset, and sub-agent owner scope**; DM topic adoption is not installed.
 - OpenClaw `2026.11.1`: **DM topic adopt, topic model isolation, `/new` model reset, and sub-agent owner scope** — the retained version-specific port.
 - OpenClaw `2026.9.7`: **DM topic adopt** — a user message that Telegram sends
@@ -26,7 +27,7 @@ it before running it on a production host.
 
 | OpenClaw version | Status | Verification |
 | --- | --- | --- |
-| `2026.12.15` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes; offline behavior and apply/check jobs configured in CI. |
+| `2026.12.15` from npm | DM auto-titles on Codex subscriptions, model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior, clean install, upgrade from `v2026.12.15-1` and repeat apply. |
 | `2026.12.10` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
 | `2026.12.3` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
 | `2026.11.3` from npm | DM topic adoption disabled | Pristine-artifact guards, apply/check, idempotence and offline behavior tests; composition with Rich Media and Guest Mode 1.5.4. |
@@ -43,17 +44,32 @@ that OpenClaw itself supports (`>=24.16.0 <25 || >=26.1.0`).
 
 ## OpenClaw 2026.12.15
 
-Static review only; the new CI job has not run for this release. Do not combine
-this kit with the 2026.12.15 Guest Mode port: both replace the get-reply bundle.
+**Do not combine this kit with the 2026.12.15 Guest Mode port.** Both change
+the `get-reply` and `bot-message` bundles.
+
+Starting with `v2026.12.15-2`, a new Telegram DM topic can get a generated
+title even when the regular reply succeeds but the label request fails with
+`Prepared Codex request requires an owned inference relay`. See
+[OpenClaw #204135](https://github.com/openclaw/openclaw/issues/204135).
+
+For Telegram DM auto-titles only, the patch uses native sampling defaults
+on a Codex subscription. It omits the label generator's internal token
+budget and temperature on that route, even when a relay is available. The
+decision is made for each attempt, including fallback. It does not change
+relay checks, API-key requests, ordinary replies, dashboard titles or recaps.
+The label timeout, length limit and protection against overwriting a manual
+rename remain in effect. Existing topics are not retroactively renamed.
 
 Telegram DM topics ignore a model pin inherited from the chat. An explicit
 fork or spawn parent still takes precedence. On session rollover, an explicit
 `/new` clears the user-selected model; `/reset` and automatic rollover keep it.
 This patch does not change Telegram routing or child-session permissions.
 
-Use the unmodified npm package and keep backups outside the installation.
-The installer checks all three target bundles before writing. It accepts
-only the original files or the exact output of this version's patch.
+Use the unmodified npm package or an installation patched with
+`v2026.12.15-1`. The installer verifies all six target files before writing.
+It accepts only the stock or expected patched hash of each file. A clean
+install changes six files; upgrading from `-1` changes only the three new
+ones. Keep the backups for each installation outside the package.
 
 ```bash
 npm run dry-run:12.15 -- --package-root /path/to/openclaw
@@ -62,8 +78,12 @@ npm run apply:12.15 -- --package-root /path/to/openclaw --backup-dir /path/to/ba
 npm run check:installed:12.15 -- --package-root /path/to/openclaw
 ```
 
-Restart the gateway from an external shell after applying. To roll back,
-restore the backed-up `dist/` files to the same installation and restart.
+Restart the gateway from an external shell after applying. With auto-labeling
+enabled, send a message in a new private bot topic and check the title after
+the first reply. The offline test uses a mock model and Telegram API.
+
+To roll back, restore the backed-up `dist/` files to the same installation
+and restart. Restoring just the upgrade backup returns you to `-1`, not stock.
 
 ## OpenClaw 2026.12.10
 

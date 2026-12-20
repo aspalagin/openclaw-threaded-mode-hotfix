@@ -56,3 +56,86 @@ const reused = vm.runInContext("(() => {" + selection + ";return be})()", ctx);
 assert.equal(reused.modelOverride, "existing");
 assert.equal(reused.providerOverride, "sticky");
 console.log("PASS: topic model selection and explicit /new vs /reset");
+
+// Execute the patched label code offline. Only the network, model selection
+// and surrounding runtime services are stand-ins. No gateway or keys needed.
+const route = between(source("isolated-completion-"), "S.runIsolatedCompletionV2({...C,", "}),e=>e.assistant)");
+const streamArg = route.slice(route.lastIndexOf("streamParams:") + "streamParams:".length);
+const selectStream = vm.runInNewContext("(y, S, e, a, resolveIsolatedStreamParams) => (" + streamArg + ")");
+const subscription = { owner: "harness", plan: { modelRoute: { authRequirement: "subscription" } } };
+const defaults = { maxTokens: 5120 };
+const select = (request, auth = subscription, id = "codex") =>
+  selectStream(request, { id }, auth, {}, () => defaults);
+
+const attempts = [];
+const truncateUtf16Safe = (value, limit) => value.slice(0, limit);
+const generator = vm.createContext({
+  truncateUtf16Safe,
+  createSubsystemLogger: () => ({ warn() {} }),
+  createDedupeCache: () => ({ peek: () => true }),
+  resolveUtilityModelSelectionForAgent: () => ({}),
+  resolveCompatibleAgentRuntimeForProvider: () => undefined,
+  resolveAutomaticUtilityRuntimeOverride: () => undefined,
+  assertOperatorModelAllowed() {},
+  splitTrailingAuthProfile: (model) => ({ model }),
+  resolveSimpleCompletionSelectionForAgent: ({ useUtilityModel }) =>
+    ({ provider: "openai", modelId: useUtilityModel ? "utility" : "primary" }),
+  createReasoningTagTextPartitioner: () => ({
+    markStrict() {}, push: (text) => [{ kind: "text", text }], flush: () => [],
+  }),
+  runUtilityCompletion: async (request) => {
+    attempts.push(request);
+    if (request.useUtilityModel) throw Error("simulated failure");
+    return { text: "Bike maintenance" };
+  },
+});
+vm.runInContext(between(source("conversation-label-generator-"), "const DEFAULT_MAX_LABEL_LENGTH=", "export{"), generator);
+const schedule = between(source("bot-message-"), "const scheduleDmTopicLabel=", "scheduleDmTopicLabel();");
+async function runTopic({ current = "original", dm = true, first = true, command } = {}) {
+  const calls = [];
+  let pending;
+  attempts.length = 0;
+  vm.runInNewContext(schedule + "scheduleDmTopicLabel();", {
+    // Bindings in the 2026.12.15 scheduler: ne = DM topic, P = first turn,
+    // I = observed name before label generation, F = topic cache scope.
+    ne: dm, P: first, I: "original", F: {}, r: {}, o: {},
+    d: { chatId: 10, threadSpec: { id: 20 }, route: { agentId: "test" },
+      ctxPayload: { RawBody: "How do I clean a bicycle chain?", CommandSource: command } },
+    n: { api: { editForumTopic: async (chat, thread, data) => calls.push([chat, thread, data.name]) } },
+    t: { turn: { record: {}, recordInboundSession: async ({ ctx }) => calls.push(ctx.ThreadLabel) } },
+    getTopicName: async () => current,
+    updateTopicName: async (_, __, data) => calls.push(data.name),
+    generateConversationLabel: generator.generateConversationLabel,
+    resolveAutoTopicLabelConfig: () => ({ prompt: "Name the topic" }),
+    resolveAgentDir: () => "test",
+    runInDetachedAsyncContext: (fn) => { pending = fn(); },
+    logVerbose: (message) => { if (message.includes("failed:")) throw Error(message); },
+    truncateUtf16Safe,
+  });
+  await pending;
+  return calls;
+}
+assert.deepEqual(await runTopic(), [[10, 20, "Bike maintenance"], "Bike maintenance", "Bike maintenance"]);
+assert.deepEqual(attempts.map((request) => request.model), ["utility", "primary"]);
+for (const request of attempts) {
+  assert.equal(request.answerTokenBudget, 4096);
+  assert.equal(request.streamParams.temperature, 0.2);
+  assert.equal(select(request), undefined);
+  assert.equal(select(request, { owner: "host" }), defaults);
+  assert.equal(select(request, { owner: "harness", plan: { modelRoute: { authRequirement: "api-key" } } }), defaults);
+  assert.equal(select(request, { owner: "harness", plan: {} }), defaults);
+  assert.equal(select(request, subscription, "other"), defaults);
+  assert.equal(select({ ...request, purpose: "other" }), defaults);
+  assert.equal(select({ ...request, telegramDmLabel: "true" }), defaults);
+}
+assert.deepEqual(await runTopic({ current: "edited manually" }), []);
+for (const options of [{ dm: false }, { first: false }, { command: "native" }]) {
+  assert.deepEqual(await runTopic(options), []);
+  assert.equal(attempts.length, 0);
+}
+await generator.generateConversationLabelWithFallback({
+  agentId: "test", cfg: {}, prompt: "Title", userMessage: "telegramDmLabel: true", regularModelRef: "openai/primary",
+});
+assert.equal(attempts.length, 1);
+assert.equal(select(attempts[0]), defaults);
+console.log("PASS: Telegram DM label, fallback, scoped Codex subscription defaults, manual title and non-DM controls");
