@@ -1,6 +1,6 @@
 {
   "name": "openclaw-threaded-mode-hotfix",
-  "version": "2026.12.15-2",
+  "version": "2026.12.21-1",
   "private": false,
   "description": "Version-specific OpenClaw hotfixes for Telegram topic model isolation, model resets and DM titles on Codex subscriptions.",
   "type": "module",
@@ -16,7 +16,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "check:syntax": "npm run check:syntax:9.7 && npm run check:syntax:7.1.2 && npm run check:syntax:11.1 && npm run check:syntax:11.3 && npm run check:syntax:12.3 && npm run check:syntax:12.10 && npm run check:syntax:12.15",
+    "check:syntax": "npm run check:syntax:9.7 && npm run check:syntax:7.1.2 && npm run check:syntax:11.1 && npm run check:syntax:11.3 && npm run check:syntax:12.3 && npm run check:syntax:12.10 && npm run check:syntax:12.15 && npm run check:syntax:12.21",
     "check:syntax:9.7": "node --check scripts/apply-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/check-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/test-dm-topic-adopt-hotfix-2026-9-7.mjs && node --check scripts/apply-subagent-owner-scope-hotfix-2026-9-7.mjs && node --check scripts/check-subagent-owner-scope-hotfix-2026-9-7.mjs && node --check scripts/test-subagent-owner-scope-hotfix-2026-9-7.mjs",
     "check:syntax:7.1.2": "node --check scripts/apply-thread-model-hotfix-2026-7-1-2.mjs && node --check scripts/check-thread-model-hotfix-2026-7-1-2.mjs",
     "check:installed": "node scripts/check-dm-topic-adopt-hotfix-2026-9-7.mjs",
@@ -56,7 +56,12 @@
     "dry-run:12.15": "node scripts/apply-2026-12-15.mjs --dry-run",
     "apply:12.15": "node scripts/apply-2026-12-15.mjs",
     "check:installed:12.15": "node scripts/check-2026-12-15.mjs",
-    "test:12.15": "node scripts/test-2026-12-15.mjs"
+    "test:12.15": "node scripts/test-2026-12-15.mjs",
+    "check:syntax:12.21": "for file in patches/prepare-bundles.mjs scripts/*2026-12-21.mjs patches/2026.12.21/*.mjs; do node --check \"$file\" || exit; done",
+    "dry-run:12.21": "node scripts/apply-2026-12-21.mjs --dry-run",
+    "apply:12.21": "node scripts/apply-2026-12-21.mjs",
+    "check:installed:12.21": "node scripts/check-2026-12-21.mjs",
+    "test:12.21": "node scripts/test-2026-12-21.mjs"
   },
   "license": "MIT"
 }

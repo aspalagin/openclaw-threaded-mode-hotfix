@@ -1,5 +1,11 @@
 # Changelog
 
+## v2026.12.21-1 - 2026-12-27
+
+- Add version-pinned commands for OpenClaw 2026.12.21 with the three fixes from `v2026.12.15-2`: Telegram DM auto-titles on Codex subscriptions, topic model isolation and the explicit `/new` model reset. Behavior is unchanged.
+- Follow the upstream move of the session rollover helper into its own `session-rollover-state` bundle. Patch the helper there and its call in `get-reply`: seven SHA-256-pinned files instead of six.
+- Add a dedicated CI job for the 2026.12.21 npm package and retain earlier version-specific commands.
+
 ## v2026.12.15-2 - 2026-12-20
 
 - Restore automatic Telegram DM topic titles on Codex subscriptions when label sampling defaults would require an unavailable inference relay ([OpenClaw #204135](https://github.com/openclaw/openclaw/issues/204135)).
