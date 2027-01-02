@@ -1,5 +1,10 @@
 # Changelog
 
+## v2026.12.27-1 - 2027-01-02
+
+- Support OpenClaw 2026.12.27 and adapt the explicit `/new` check to the new `get-reply` bindings.
+- Pin all seven stock and patched files. Exercise topic isolation, reset behavior, Codex DM titles and repeat installation offline.
+
 ## v2026.12.21-1 - 2026-12-27
 
 - Add version-pinned commands for OpenClaw 2026.12.21 with the three fixes from `v2026.12.15-2`: Telegram DM auto-titles on Codex subscriptions, topic model isolation and the explicit `/new` model reset. Behavior is unchanged.

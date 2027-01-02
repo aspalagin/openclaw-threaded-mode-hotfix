@@ -4,7 +4,7 @@ Portable hotfix scripts for OpenClaw Telegram Threaded Mode (private bot
 topics) and for the sub-agent tooling used from those sessions. Each hotfix is
 pinned to one OpenClaw release and refuses to run on any other version:
 
-- OpenClaw `2026.12.21` and `2026.12.15`: Telegram DM auto-titles on Codex subscriptions, topic model isolation and explicit `/new` reset.
+- OpenClaw `2026.12.27`, `2026.12.21` and `2026.12.15`: Telegram DM auto-titles on Codex subscriptions, topic model isolation and explicit `/new` reset.
 - OpenClaw `2026.12.10` and `2026.12.3`: topic model isolation and explicit `/new` reset.
 - OpenClaw `2026.11.3`: **topic model isolation, `/new` model reset, and sub-agent owner scope**; DM topic adoption is not installed.
 - OpenClaw `2026.11.1`: **DM topic adopt, topic model isolation, `/new` model reset, and sub-agent owner scope** — the retained version-specific port.
@@ -27,6 +27,7 @@ it before running it on a production host.
 
 | OpenClaw version | Status | Verification |
 | --- | --- | --- |
+| `2026.12.27` from npm | DM auto-titles on Codex subscriptions, model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior, clean install and repeat apply. |
 | `2026.12.21` from npm | DM auto-titles on Codex subscriptions, model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior, clean install and repeat apply. |
 | `2026.12.15` from npm | DM auto-titles on Codex subscriptions, model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior, clean install, upgrade from `v2026.12.15-1` and repeat apply. |
 | `2026.12.10` from npm | Topic model isolation and explicit `/new` reset | Exact bundle hashes, offline behavior tests and apply/check. |
@@ -42,6 +43,25 @@ it before running it on a production host.
 Node.js 20 or later runs the apply and check scripts. The functional test for
 `2026.9.7` imports the OpenClaw bundle and therefore needs a Node.js version
 that OpenClaw itself supports (`>=24.16.0 <25 || >=26.1.0`).
+
+## OpenClaw 2026.12.27
+
+The three fixes from 2026.12.21 still apply. Telegram DM topics keep their own
+model selection, `/new` clears the user override and `/reset` preserves it.
+DM auto-titles use Codex subscription defaults when appropriate. The installer
+pins seven bundles, including the updated rollover call in `get-reply`.
+
+Use the exact `openclaw@2026.12.27` npm package. Keep backups outside it.
+Guest Mode modifies shared files. Test that kit on a separate clean copy.
+
+```bash
+npm run dry-run:12.27 -- --package-root /path/to/openclaw
+npm run test:12.27 -- --package-root /path/to/openclaw
+npm run apply:12.27 -- --package-root /path/to/openclaw --backup-dir /path/to/backups
+npm run check:installed:12.27 -- --package-root /path/to/openclaw
+```
+
+Restore the backed-up files to their original paths under `dist/` to roll back.
 
 ## OpenClaw 2026.12.21
 

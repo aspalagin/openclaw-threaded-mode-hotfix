@@ -5,7 +5,7 @@ import { Corpus, walkJs } from "../patches/2026.11.1/corpus.mjs";
 import { modules } from "../patches/2026.11.1/plan.mjs";
 
 export const expectedVersion = "2026.11.1";
-const bundleVersions = ["2026.12.3", "2026.12.10", "2026.12.15", "2026.12.21"];
+const bundleVersions = ["2026.12.3", "2026.12.10", "2026.12.15", "2026.12.21", "2026.12.27"];
 
 export function optionsFromArgs(argv = process.argv.slice(2)) {
   const options = { dryRun: false };
